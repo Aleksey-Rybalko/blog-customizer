@@ -3,7 +3,7 @@
 	left: 0;
 	width: 616px;
 	height: 100%;
-	overflow: scroll;
+	overflow: auto;
 	transform: translate(-616px);
 	transition: transform 0.5s ease;
 }
@@ -29,4 +29,19 @@
 	display: flex;
 	justify-content: space-between;
 	margin-top: auto;
+}
+
+.paramElement {
+	margin-bottom: 50px;
+}
+
+.line {
+	border-bottom: 1px solid #d7d7d7;
+}
+
+.form h1 {
+	margin-bottom: 50px;
+	font-weight: 800;
+	font-size: 31px;
+	font-family: 'Open Sans', sans-serif;
 }
