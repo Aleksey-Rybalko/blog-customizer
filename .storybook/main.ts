@@ -1,28 +1,30 @@
 import type { StorybookConfig } from '@storybook/react-webpack5';
-const path = require('path');
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Для ES Modules нужно получить __dirname аналог
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const config: StorybookConfig = {
 	stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
 	addons: [
-        '@storybook/addon-links',
-        '@storybook/addon-essentials',
-        '@storybook/addon-onboarding',
-        '@storybook/addon-interactions',
-        '@storybook/addon-styling-webpack',
-        {
+		'@storybook/addon-links',
+		'@storybook/addon-essentials',
+		'@storybook/addon-onboarding',
+		'@storybook/addon-interactions',
+		{
 			name: '@storybook/addon-styling-webpack',
-
 			options: {
 				rules: [
 					{
 						test: /\.css$/,
 						sideEffects: true,
 						use: [
-							require.resolve('style-loader'),
+							'style-loader',
 							{
-								loader: require.resolve('css-loader'),
+								loader: 'css-loader',
 								options: {
-									// Want to add more CSS Modules options? Read more here: https://github.com/webpack-contrib/css-loader#modules
 									modules: {
 										auto: true,
 									},
@@ -34,23 +36,21 @@ const config: StorybookConfig = {
 						test: /\.s[ac]ss$/,
 						sideEffects: true,
 						use: [
-							require.resolve('style-loader'),
+							'style-loader',
 							{
-								loader: require.resolve('css-loader'),
+								loader: 'css-loader',
 								options: {
-									// Want to add more CSS Modules options? Read more here: https://github.com/webpack-contrib/css-loader#modules
 									modules: {
 										auto: true,
 									},
 									importLoaders: 2,
 								},
 							},
-							require.resolve('resolve-url-loader'),
+							'resolve-url-loader',
 							{
-								loader: require.resolve('sass-loader'),
+								loader: 'sass-loader',
 								options: {
-									// Want to add more Sass options? Read more here: https://webpack.js.org/loaders/sass-loader/#options
-									implementation: require.resolve('sass'),
+									implementation: 'sass',
 									sourceMap: true,
 									sassOptions: {},
 								},
@@ -60,8 +60,8 @@ const config: StorybookConfig = {
 				],
 			},
 		},
-        '@storybook/addon-webpack5-compiler-swc'
-    ],
+		'@storybook/addon-webpack5-compiler-swc',
+	],
 	webpackFinal: async (config) => {
 		if (config?.resolve?.alias) {
 			config.resolve.alias = {
@@ -73,7 +73,10 @@ const config: StorybookConfig = {
 
 		return config;
 	},
-	framework: '@storybook/react-webpack5',
+	framework: {
+		name: '@storybook/react-webpack5',
+		options: {},
+	},
 	swc: () => ({
 		jsc: {
 			transform: {
@@ -87,4 +90,5 @@ const config: StorybookConfig = {
 		autodocs: 'tag',
 	},
 };
+
 export default config;
