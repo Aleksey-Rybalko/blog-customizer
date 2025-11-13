@@ -3,6 +3,8 @@ import { Button } from 'src/ui/button';
 import { useState, useRef, useEffect } from 'react';
 import { RadioGroup } from 'src/ui/radio-group';
 import { Select } from 'src/ui/select';
+import { Text } from 'src/ui/text';
+import { useClose } from 'src/hooks/useClose';
 
 import styles from './ArticleParamsForm.module.scss';
 
@@ -18,21 +20,27 @@ import {
 } from 'src/constants/articleProps';
 import clsx from 'clsx';
 
-export const ArticleParamsForm = () => {
+type ArticleParamsFormProps = {
+	currentArticleState: ArticleStateType;
+	setCurrentArticleState: (state: ArticleStateType) => void;
+};
+
+export const ArticleParamsForm = ({
+	currentArticleState,
+	setCurrentArticleState,
+}: ArticleParamsFormProps) => {
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-	const [settingsState, setSettingsState] = useState(defaultArticleState);
+	const [settingsState, setSettingsState] = useState(currentArticleState);
 
 	const handleToggleSidebar = () => {
 		setIsSidebarOpen(!isSidebarOpen);
 	};
 
-	const isOpenSidebarStyle = () => {
-		if (isSidebarOpen) {
-			return clsx(styles.container, styles.container_open);
-		}
-		return styles.container;
-	};
+	const sidebarClass = clsx(
+		styles.container,
+		isSidebarOpen && styles.container_open
+	);
 
 	const handleFontFamilyChange = (fontNew: OptionType) => {
 		setSettingsState({ ...settingsState, fontFamilyOption: fontNew });
@@ -56,59 +64,34 @@ export const ArticleParamsForm = () => {
 
 	const sidebarRef = useRef<HTMLDivElement>(null);
 
-	const updateVariables = (state: ArticleStateType) => {
-		const mainElement = document.querySelector('main') as HTMLElement;
-		if (mainElement) {
-			mainElement.style.setProperty(
-				'--font-family',
-				state.fontFamilyOption.value
-			);
-			mainElement.style.setProperty('--font-size', state.fontSizeOption.value);
-			mainElement.style.setProperty('--font-color', state.fontColor.value);
-			mainElement.style.setProperty(
-				'--container-width',
-				state.contentWidth.value
-			);
-			mainElement.style.setProperty('--bg-color', state.backgroundColor.value);
-		}
-	};
-
 	const handleApply = (event: React.FormEvent) => {
 		event.preventDefault();
-		updateVariables(settingsState);
+		setCurrentArticleState(settingsState);
 	};
 
 	const handleReset = () => {
 		setSettingsState(defaultArticleState);
-		updateVariables(defaultArticleState);
+		setCurrentArticleState(defaultArticleState);
 	};
 
 	useEffect(() => {
-		const handleClickOutside = (event: MouseEvent) => {
-			if (
-				sidebarRef.current &&
-				!sidebarRef.current.contains(event.target as Node) &&
-				isSidebarOpen
-			) {
-				setIsSidebarOpen(false);
-			}
-		};
+		setSettingsState(currentArticleState);
+	}, [currentArticleState]);
 
-		if (isSidebarOpen) {
-			document.addEventListener('mousedown', handleClickOutside);
-		}
-
-		return () => {
-			document.removeEventListener('mousedown', handleClickOutside);
-		};
-	}, [isSidebarOpen]);
+	useClose({
+		isOpen: isSidebarOpen,
+		onClose: () => setIsSidebarOpen(false),
+		rootRef: sidebarRef,
+	});
 
 	return (
 		<>
 			<ArrowButton isOpen={isSidebarOpen} onClick={handleToggleSidebar} />
-			<aside ref={sidebarRef} className={isOpenSidebarStyle()}>
+			<aside ref={sidebarRef} className={sidebarClass}>
 				<form className={styles.form} onSubmit={handleApply}>
-					<h1>ЗАДАЙТЕ ПАРАМЕТРЫ</h1>
+					<Text as='h2' uppercase weight={800} size={31}>
+						ЗАДАЙТЕ ПАРАМЕТРЫ
+					</Text>
 					<div className={styles.paramElement}>
 						<Select
 							selected={settingsState.fontFamilyOption}
